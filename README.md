@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# stock-dashboard
 
-## Getting Started
+A US-stock research dashboard (Next.js 16, React 19) with five rule-based "analyst" scorers, an LLM debate mode, an MCP server so AI agents can pull the same analysis, and a daily pre-market job that posts results to Discord.
 
-First, run the development server:
+> **Status: personal research tool, not investment advice.** The scoring rules were designed around one past breakout (SanDisk, SNDK), and the backtests in `scripts/` have not been checked on untouched out-of-sample data. Treat every signal as a hypothesis.
+
+## Features
+
+- **Charts and indicators:** candlesticks (lightweight-charts), EMA/SMA, MACD, RSI, KDJ, Bollinger, ADX, accumulation, support and resistance levels (`src/lib/indicators.ts`, `src/lib/levels.ts`).
+- **Five-analyst consensus:** macro, technical, news/sentiment, fundamentals and risk scorers each give a 0–100 score; a stock is flagged only when all five agree (`src/lib/multi-agent-scoring.ts`).
+- **LLM debate:** the same five roles argue in rounds through any LLM provider, then a verdict is drawn (`src/lib/orchestrator.ts`).
+- **Panels:** fundamentals, macro, news sentiment, sector heatmap, risk gauge, watchlist.
+- **Backtest page** and CLI (`npm run backtest`, `npm run backtest:batch`).
+- **MCP server** (`npm run mcp`): `get_price`, `get_indicators`, `get_analysis`, `get_levels`, `search_stocks`.
+- **Daily job:** an OpenAB cron asks a CLI agent to analyse the Supabase watchlist with the MCP tools and post to Discord. Architecture: [docs/daily-cron-architecture.md](docs/daily-cron-architecture.md).
+- **Broker hook:** Interactive Brokers Client Portal client, paper by default; live orders need `IBKR_LIVE=true` (`src/lib/ibkr-client.ts`).
+- **Telegram bot and alerts** routes under `src/app/api/`.
+
+## Data sources
+
+Yahoo Finance (`yahoo-finance2`) and TradingView through the unofficial `@mathieuc/tradingview` client, which needs a TradingView session cookie. Check TradingView's terms before relying on it.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run check      # checks env vars and Supabase connectivity
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Supabase tables: `supabase-schema.sql` (run `npm run setup` once).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Repository notes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`docs/agent-notes/` keeps the AI agents' working notes from development (review queue, PR write-up, steering prompt). They are kept as a record of how the project was built, not as documentation of the current code.
 
-## Learn More
+## License
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
