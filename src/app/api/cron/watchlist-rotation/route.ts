@@ -1,16 +1,14 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { trySupabase } from "@/lib/supabase";
 
 // GET /api/cron/watchlist-rotation — removes stale symbols, grades watchlist health
 // Stale = avg score < 40 for 4+ weeks (28 days). Auto-deactivates them.
-const CRON_SECRET = process.env.CRON_SECRET || "";
 const STALE_DAYS = 28;
 const STALE_THRESHOLD = 40;
 
 function checkAuth(req: NextRequest): boolean {
-  const secret = req.nextUrl.searchParams.get("secret");
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || secret === CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 export async function GET(req: NextRequest) {

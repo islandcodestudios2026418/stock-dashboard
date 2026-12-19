@@ -1,9 +1,8 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 
 // GET /api/cron/sector-rotation — ranks sectors by momentum, detects rotation
 // Uses SPDR sector ETFs as proxy for sector health
-
-const CRON_SECRET = process.env.CRON_SECRET || "";
 
 const SECTOR_ETFS: Record<string, string> = {
   XLK: "Technology", XLV: "Healthcare", XLF: "Financials",
@@ -24,9 +23,7 @@ export const STOCK_SECTORS: Record<string, string> = {
 };
 
 function checkAuth(req: NextRequest): boolean {
-  const secret = req.nextUrl.searchParams.get("secret");
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || secret === CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 interface SectorData {

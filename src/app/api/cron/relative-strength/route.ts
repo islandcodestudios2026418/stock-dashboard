@@ -1,15 +1,13 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { trySupabase } from "@/lib/supabase";
 
 // GET /api/cron/relative-strength — computes IBD-style RS rating vs SPY
 // RS = percentile rank of stock's performance vs S&P 500 over 60 days
-const CRON_SECRET = process.env.CRON_SECRET || "";
 const RS_PERIOD = 60; // days
 
 function checkAuth(req: NextRequest): boolean {
-  const secret = req.nextUrl.searchParams.get("secret");
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || secret === CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 async function fetchPerformance(symbol: string, days: number): Promise<number | null> {
