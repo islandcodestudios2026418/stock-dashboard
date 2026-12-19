@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { trySupabase } from "@/lib/supabase";
 import { calcEMA, calcRSI, calcMACD, type OHLCV } from "@/lib/indicators";
@@ -5,12 +6,8 @@ import { calcEMA, calcRSI, calcMACD, type OHLCV } from "@/lib/indicators";
 // GET /api/cron/exit-signals — detect when to close open positions
 // Patterns: climax volume, bearish divergence, breakdown below support, exhaustion gap
 
-const CRON_SECRET = process.env.CRON_SECRET || "";
-
 function checkAuth(req: NextRequest): boolean {
-  const secret = req.nextUrl.searchParams.get("secret");
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || secret === CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 type ExitSignal = "CLIMAX_VOLUME" | "BEARISH_DIVERGENCE" | "BREAKDOWN" | "EXHAUSTION_GAP" | "NONE";

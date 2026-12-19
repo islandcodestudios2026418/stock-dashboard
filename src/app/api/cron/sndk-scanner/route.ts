@@ -1,11 +1,10 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { trySupabase } from "@/lib/supabase";
 
 // GET /api/cron/sndk-scanner — scans broader universe for SNDK-pattern candidates
 // Looks for: stocks breaking out of 6+ month bases with volume surge
 // These get auto-added to watchlist for daily scoring
-
-const CRON_SECRET = process.env.CRON_SECRET || "";
 
 // Universe: top US tech/growth stocks that could have SNDK-like structural shifts
 const SCAN_UNIVERSE = [
@@ -24,9 +23,7 @@ const SCAN_UNIVERSE = [
 ];
 
 function checkAuth(req: NextRequest): boolean {
-  const secret = req.nextUrl.searchParams.get("secret");
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || secret === CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 interface ScanResult {

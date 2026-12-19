@@ -30,6 +30,11 @@ npm run dev        # http://localhost:3000
 
 Supabase tables: `supabase-schema.sql` (run `npm run setup` once).
 
+## Security
+
+- Every `/api/cron/*` route that runs analysis or writes data needs `CRON_SECRET` (at least 16 characters), sent as `Authorization: Bearer <secret>` (Vercel Cron does this) or `?secret=`. If the variable is missing or short, those routes refuse every request.
+- Read-only routes (quotes, news, sectors, summaries) are public.
+
 ## Repository notes
 
 `docs/agent-notes/` keeps the AI agents' working notes from development (review queue, PR write-up, steering prompt). They are kept as a record of how the project was built, not as documentation of the current code.

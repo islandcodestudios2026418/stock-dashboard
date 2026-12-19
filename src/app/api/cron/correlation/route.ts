@@ -1,14 +1,11 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { trySupabase } from "@/lib/supabase";
 
 // GET /api/cron/correlation — shows which watchlist stocks are correlated
 // Helps avoid taking multiple correlated positions (violates diversification rule)
-const CRON_SECRET = process.env.CRON_SECRET || "";
-
 function checkAuth(req: NextRequest): boolean {
-  const secret = req.nextUrl.searchParams.get("secret");
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || secret === CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 function calcCorrelation(a: number[], b: number[]): number {

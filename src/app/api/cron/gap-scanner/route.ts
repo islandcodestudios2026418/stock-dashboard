@@ -1,15 +1,12 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { trySupabase } from "@/lib/supabase";
 
 // GET /api/cron/gap-scanner — detect pre-market gaps >3% on watchlist stocks
 // Gap-ups often precede explosive moves (earnings, news catalysts).
 
-const CRON_SECRET = process.env.CRON_SECRET || "";
-
 function checkAuth(req: NextRequest): boolean {
-  const secret = req.nextUrl.searchParams.get("secret");
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || secret === CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 async function getQuote(symbol: string): Promise<{ regularMarketPrice: number; regularMarketPreviousClose: number; preMarketPrice?: number; preMarketChangePercent?: number; shortName?: string } | null> {

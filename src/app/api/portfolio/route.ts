@@ -1,11 +1,9 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { trySupabase } from "@/lib/supabase";
 
-const CRON_SECRET = process.env.CRON_SECRET || "";
-
 function checkAuth(req: NextRequest): boolean {
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 // GET /api/portfolio — list positions with live P&L

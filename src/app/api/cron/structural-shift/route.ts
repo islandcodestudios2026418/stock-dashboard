@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { trySupabase } from "@/lib/supabase";
 import { STOCK_SECTORS, SECTOR_NAMES } from "@/lib/sector-classification";
@@ -7,16 +8,13 @@ import { STOCK_SECTORS, SECTOR_NAMES } from "@/lib/sector-classification";
 // SNDK pattern: mature company + industry shift + supply-demand imbalance = 3500% in 1yr
 // Signals: stock 2x+ sector return over 60d AND breaking out of long base AND volume surge
 
-const CRON_SECRET = process.env.CRON_SECRET || "";
 const OUTPERFORMANCE_THRESHOLD = 2.0; // stock must return 2x its sector ETF
 const BASE_DAYS = 120; // look for 120-day consolidation base
 const BREAKOUT_THRESHOLD = 0.05; // 5% above base high = breakout
 const VOLUME_SURGE_THRESHOLD = 1.5; // 50% above average volume
 
 function checkAuth(req: NextRequest): boolean {
-  const secret = req.nextUrl.searchParams.get("secret");
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || secret === CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 interface ShiftSignal {

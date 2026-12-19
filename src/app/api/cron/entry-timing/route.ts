@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { trySupabase } from "@/lib/supabase";
 import { calcEMA, calcBOLL, calcRSI, calcADX, type OHLCV } from "@/lib/indicators";
@@ -6,12 +7,8 @@ import { calcSupportResistance } from "@/lib/levels";
 // GET /api/cron/entry-timing — detect optimal entry patterns for watchlist stocks
 // Patterns: pullback to support, vol squeeze breakout, morning star reversal
 
-const CRON_SECRET = process.env.CRON_SECRET || "";
-
 function checkAuth(req: NextRequest): boolean {
-  const secret = req.nextUrl.searchParams.get("secret");
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || secret === CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 type EntryPattern = "PULLBACK_SUPPORT" | "VOL_SQUEEZE" | "MORNING_STAR" | "BREAKOUT_RETEST" | "NONE";

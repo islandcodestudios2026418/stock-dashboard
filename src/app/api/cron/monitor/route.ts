@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { trySupabase } from "@/lib/supabase";
 import { placeOrder } from "@/lib/ibkr-client";
@@ -6,15 +7,12 @@ import { placeOrder } from "@/lib/ibkr-client";
 // Called by cron every 5 min during market hours, or manually.
 // Rules: 40% absolute stop, 25% trailing stop (if gain > 10% from entry)
 
-const CRON_SECRET = process.env.CRON_SECRET || "";
 const ABS_STOP_PCT = 0.40;
 const TRAIL_STOP_PCT = 0.25;
 const TRAIL_ACTIVATE_PCT = 0.10;
 
 function checkAuth(req: NextRequest): boolean {
-  const secret = req.nextUrl.searchParams.get("secret");
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || secret === CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 interface Position {

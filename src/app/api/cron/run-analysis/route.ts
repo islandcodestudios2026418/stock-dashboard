@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { getIndicatorSummary, calcRiskScore, type OHLCV } from "@/lib/indicators";
 import { calcSupportResistance, calcTradePlan, type TradePlan } from "@/lib/levels";
@@ -14,8 +15,7 @@ import { placeBracketOrder, calculatePositionSize } from "@/lib/ibkr-client";
 const CRON_SECRET = process.env.CRON_SECRET || "";
 
 function checkAuth(req: NextRequest): boolean {
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 async function fetchChart(yahooSymbol: string): Promise<OHLCV[]> {

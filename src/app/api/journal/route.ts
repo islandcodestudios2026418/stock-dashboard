@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { trySupabase } from "@/lib/supabase";
 
@@ -5,11 +6,8 @@ import { trySupabase } from "@/lib/supabase";
 // POST: log a decision (accept/reject/defer a consensus pick)
 // GET: read decision history
 
-const CRON_SECRET = process.env.CRON_SECRET || "";
-
 function checkAuth(req: NextRequest): boolean {
-  const auth = req.headers.get("authorization");
-  return !CRON_SECRET || auth === `Bearer ${CRON_SECRET}`;
+  return isCronAuthorized(req);
 }
 
 // GET: list decisions (optional ?symbol=, ?status=, ?days=)
